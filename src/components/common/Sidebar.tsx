@@ -65,11 +65,12 @@ export default function Sidebar() {
         '& .MuiDrawer-paper': {
           width: drawerWidth,
           boxSizing: 'border-box',
-          bgcolor: 'background.paper',
+          bgcolor: 'secondary.main',
+          borderRight: 'none',
         },
       }}
     >
-      <Toolbar sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+      <Toolbar sx={{ borderBottom: '1px solid', borderColor: 'rgba(255, 255, 255, 0.1)' }}>
         <Stack direction="row" alignItems="center" spacing={1.5}>
           <Box
             sx={{
@@ -87,7 +88,7 @@ export default function Sidebar() {
           >
             DL
           </Box>
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, color: 'white' }}>
             DLMS
           </Typography>
         </Stack>
@@ -101,6 +102,7 @@ export default function Sidebar() {
               sx={{
                 borderRadius: '8px',
                 transition: 'all 0.2s ease',
+                color: 'rgba(255, 255, 255, 0.85)',
                 '&.Mui-selected': {
                   bgcolor: 'primary.main',
                   color: 'white',
@@ -112,11 +114,15 @@ export default function Sidebar() {
                   },
                 },
                 '&:hover': {
-                  bgcolor: 'action.hover',
+                  bgcolor: 'rgba(255, 255, 255, 0.08)',
+                  color: 'white',
+                },
+                '& .MuiListItemIcon-root': {
+                  color: location.pathname === item.path ? 'white' : 'rgba(255, 255, 255, 0.7)',
                 },
               }}
             >
-              <ListItemIcon sx={{ minWidth: 40, color: 'inherit' }}>
+              <ListItemIcon sx={{ minWidth: 40 }}>
                 {item.icon}
               </ListItemIcon>
               <ListItemText 

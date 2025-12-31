@@ -9,9 +9,9 @@ export default function Footer() {
         px: { xs: 2, sm: 3, md: 4 },
         mt: 'auto',
         width: '100%',
-        backgroundColor: 'background.paper',
-        borderTop: 1,
-        borderColor: 'divider',
+        backgroundColor: 'grey.100',
+        borderTop: '1px solid',
+        borderColor: 'grey.300',
       }}
     >
       <Stack spacing={2} alignItems="center">
