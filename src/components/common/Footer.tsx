@@ -5,9 +5,10 @@ export default function Footer() {
     <Box
       component="footer"
       sx={{
-        py: 4,
-        px: 2,
+        py: 3,
+        px: { xs: 2, sm: 3, md: 4 },
         mt: 'auto',
+        width: '100%',
         backgroundColor: 'background.paper',
         borderTop: 1,
         borderColor: 'divider',

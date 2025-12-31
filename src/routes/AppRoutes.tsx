@@ -38,23 +38,25 @@ import NotFound from '../pages/NotFound';
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh', flexDirection: 'column' }}>
       <Navbar />
-      <Sidebar />
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          p: { xs: 2, sm: 3 },
-          width: { xs: '100%', md: `calc(100% - 240px)` },
-          ml: { xs: 0, md: '240px' },
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <Toolbar />
-        <Box sx={{ flex: 1, py: { xs: 2, sm: 3 } }}>{children}</Box>
-        <Footer />
+      <Box sx={{ display: 'flex', flex: 1 }}>
+        <Sidebar />
+        <Box
+          component="main"
+          sx={{
+            flexGrow: 1,
+            width: { xs: '100%', md: `calc(100% - 240px)` },
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <Toolbar />
+          <Box sx={{ flex: 1, px: { xs: 2, sm: 3, md: 4 }, py: { xs: 2, sm: 3 } }}>
+            {children}
+          </Box>
+          <Footer />
+        </Box>
       </Box>
     </Box>
   );

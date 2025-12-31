@@ -28,30 +28,45 @@ export default function CitizenDashboard() {
 
   const pendingApplications = applications?.filter(a => a.status === 'pending').length || 0;
   const approvedApplications = applications?.filter(a => a.status === 'approved').length || 0;
+  const underReviewApplications = applications?.filter(a => a.status === 'under_review').length || 0;
+  const rejectedApplications = applications?.filter(a => a.status === 'rejected').length || 0;
   const openComplaints = complaints?.filter(c => c.status === 'open' || c.status === 'in_progress').length || 0;
+  const resolvedComplaints = complaints?.filter(c => c.status === 'resolved').length || 0;
+
+  // Calculate recent submissions (last 7 days)
+  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const recentApplications = applications?.filter(a => new Date(a.submittedAt) > sevenDaysAgo).length || 0;
 
   const stats = [
     {
       title: 'Total Applications',
       value: applications?.length || 0,
+      subtitle: recentApplications > 0 ? `+${recentApplications} this week` : 'No recent submissions',
+      description: 'All time submissions',
       icon: <DescriptionIcon sx={{ fontSize: 40 }} />,
       color: 'primary.main',
     },
     {
-      title: 'Pending Applications',
-      value: pendingApplications,
+      title: 'Pending Review',
+      value: pendingApplications + underReviewApplications,
+      subtitle: pendingApplications > 0 ? `${pendingApplications} awaiting review` : 'All reviewed',
+      description: underReviewApplications > 0 ? `${underReviewApplications} in progress` : 'No active reviews',
       icon: <PendingIcon sx={{ fontSize: 40 }} />,
       color: 'warning.main',
     },
     {
-      title: 'Approved Applications',
+      title: 'Approved',
       value: approvedApplications,
+      subtitle: approvedApplications > 0 ? 'Successfully processed' : 'None yet',
+      description: rejectedApplications > 0 ? `${rejectedApplications} rejected` : 'No rejections',
       icon: <CheckCircleIcon sx={{ fontSize: 40 }} />,
       color: 'success.main',
     },
     {
-      title: 'Open Complaints',
+      title: 'Active Complaints',
       value: openComplaints,
+      subtitle: openComplaints > 0 ? 'Requires attention' : 'All resolved',
+      description: resolvedComplaints > 0 ? `${resolvedComplaints} resolved` : 'No complaints filed',
       icon: <ReportProblemIcon sx={{ fontSize: 40 }} />,
       color: 'error.main',
     },
@@ -79,14 +94,13 @@ export default function CitizenDashboard() {
                 border: '1px solid',
                 borderColor: 'divider',
                 borderRadius: '12px',
-                background: `linear-gradient(135deg, ${stat.color} 0%, ${stat.color} 100%)`,
-                color: 'white',
+                bgcolor: stat.color,
                 position: 'relative',
                 overflow: 'hidden',
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 '&:hover': {
                   transform: 'translateY(-6px)',
-                  boxShadow: `0px 12px 24px ${stat.color}40`,
+                  boxShadow: 6,
                 },
                 '&::before': {
                   content: '""',
@@ -109,6 +123,7 @@ export default function CitizenDashboard() {
                       bgcolor: 'rgba(255, 255, 255, 0.2)',
                       backdropFilter: 'blur(10px)',
                       display: 'inline-flex',
+                      color: 'white',
                     }}
                   >
                     {stat.icon}
@@ -119,6 +134,7 @@ export default function CitizenDashboard() {
                     sx={{ 
                       fontSize: { xs: '2rem', sm: '2.5rem' },
                       lineHeight: 1,
+                      color: 'white',
                     }}
                   >
                     {stat.value}
@@ -128,12 +144,46 @@ export default function CitizenDashboard() {
                   <Typography 
                     variant="body2" 
                     sx={{ 
-                      opacity: 0.95,
+                      color: 'white',
                       fontSize: '0.95rem',
-                      fontWeight: 500,
+                      fontWeight: 600,
+                      letterSpacing: '0.3px',
                     }}
                   >
                     {stat.title}
+                  </Typography>
+                  <Typography 
+                    variant="caption" 
+                    sx={{ 
+                      color: 'rgba(255, 255, 255, 0.95)',
+                      fontSize: '0.75rem',
+                      fontWeight: 500,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.5,
+                    }}
+                  >
+                    <Box 
+                      component="span" 
+                      sx={{ 
+                        width: 6, 
+                        height: 6, 
+                        borderRadius: '50%', 
+                        bgcolor: 'white',
+                      }} 
+                    />
+                    {stat.subtitle}
+                  </Typography>
+                  <Typography 
+                    variant="caption" 
+                    sx={{ 
+                      color: 'rgba(255, 255, 255, 0.85)',
+                      fontSize: '0.7rem',
+                      fontWeight: 400,
+                      fontStyle: 'italic',
+                    }}
+                  >
+                    {stat.description}
                   </Typography>
                 </Stack>
               </Stack>
