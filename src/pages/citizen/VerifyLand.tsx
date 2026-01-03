@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { parcelsApi } from '../../api/parcels.api';
 import Button from '../../components/ui/Button';
 import LandMap from '../../components/maps/LandMap';
+import Breadcrumbs from '../../components/ui/Breadcrumbs';
 import SearchIcon from '@mui/icons-material/Search';
 
 export default function VerifyLand() {
@@ -23,6 +24,7 @@ export default function VerifyLand() {
 
   return (
     <Box>
+      <Breadcrumbs />
       <Stack spacing={{ xs: 1, sm: 2 }} sx={{ mb: { xs: 3, sm: 4 } }}>
         <Typography variant="h4" fontWeight="bold" sx={{ fontSize: { xs: '1.5rem', sm: '2rem' } }}>
           Verify Land Ownership

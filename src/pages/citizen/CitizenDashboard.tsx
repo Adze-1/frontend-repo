@@ -4,11 +4,15 @@ import { useSelector } from 'react-redux';
 import type { RootState } from '../../store';
 import { applicationsApi } from '../../api/applications.api';
 import { complaintsApi } from '../../api/complaints.api';
-import Loader from '../../components/ui/Loader';
+import { DashboardCardsSkeleton } from '../../components/ui/SkeletonLoader';
+import Breadcrumbs from '../../components/ui/Breadcrumbs';
+import QuickActions from '../../components/ui/QuickActions';
 import DescriptionIcon from '@mui/icons-material/Description';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PendingIcon from '@mui/icons-material/Pending';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import { PieChart } from '@mui/x-charts/PieChart';
 
 export default function CitizenDashboard() {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -22,9 +26,6 @@ export default function CitizenDashboard() {
     queryFn: complaintsApi.getMyComplaints,
   });
 
-  if (applicationsLoading || complaintsLoading) {
-    return <Loader />;
-  }
 
   const pendingApplications = applications?.filter(a => a.status === 'pending').length || 0;
   const approvedApplications = applications?.filter(a => a.status === 'approved').length || 0;
@@ -74,6 +75,7 @@ export default function CitizenDashboard() {
 
   return (
     <Box>
+      <Breadcrumbs />
       <Stack spacing={{ xs: 1, sm: 2 }} sx={{ mb: { xs: 3, sm: 4 } }}>
         <Typography variant="h4" fontWeight={700}>
           Welcome back, {user?.name?.split(' ')[0] || 'User'}
@@ -83,6 +85,9 @@ export default function CitizenDashboard() {
         </Typography>
       </Stack>
 
+      {applicationsLoading || complaintsLoading ? (
+        <DashboardCardsSkeleton />
+      ) : (
       <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
         {stats.map((stat) => (
           <Grid key={stat.title} size={{ xs: 12, sm: 6, lg: 3 }}>
@@ -128,17 +133,22 @@ export default function CitizenDashboard() {
                   >
                     {stat.icon}
                   </Box>
-                  <Typography 
-                    variant="h3" 
-                    fontWeight={700}
-                    sx={{ 
-                      fontSize: { xs: '2rem', sm: '2.5rem' },
-                      lineHeight: 1,
-                      color: 'white',
-                    }}
-                  >
-                    {stat.value}
-                  </Typography>
+                  <Stack direction="row" alignItems="baseline" spacing={1}>
+                    <Typography 
+                      variant="h3" 
+                      fontWeight={700}
+                      sx={{ 
+                        fontSize: { xs: '2rem', sm: '2.5rem' },
+                        lineHeight: 1,
+                        color: 'white',
+                      }}
+                    >
+                      {stat.value}
+                    </Typography>
+                    {recentApplications > 0 && stat.title === 'Total Applications' && (
+                      <TrendingUpIcon sx={{ fontSize: 28, color: 'rgba(255, 255, 255, 0.8)' }} />
+                    )}
+                  </Stack>
                 </Stack>
                 <Stack spacing={0.5}>
                   <Typography 
@@ -190,6 +200,59 @@ export default function CitizenDashboard() {
             </Paper>
           </Grid>
         ))}
+      </Grid>
+      )}
+
+      <Grid container spacing={{ xs: 2, sm: 3 }} sx={{ mt: { xs: 3, sm: 4 } }}>
+        <Grid size={{ xs: 12, md: 7 }}>
+          <QuickActions />
+        </Grid>
+        <Grid size={{ xs: 12, md: 5 }}>
+          <Paper 
+            elevation={0} 
+            sx={{ 
+              p: { xs: 2.5, sm: 3.5 },
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: '12px',
+              height: '100%',
+            }}
+          >
+            <Typography variant="h6" fontWeight={600} sx={{ mb: 3 }}>
+              Application Status Distribution
+            </Typography>
+            {applications && applications.length > 0 ? (
+              <PieChart
+                series={[
+                  {
+                    data: [
+                      { id: 0, value: pendingApplications, label: 'Pending', color: '#ed6c02' },
+                      { id: 1, value: underReviewApplications, label: 'Under Review', color: '#0288d1' },
+                      { id: 2, value: approvedApplications, label: 'Approved', color: '#2e7d32' },
+                      { id: 3, value: rejectedApplications, label: 'Rejected', color: '#d32f2f' },
+                    ].filter(item => item.value > 0),
+                    highlightScope: { faded: 'global', highlighted: 'item' },
+                    faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
+                  },
+                ]}
+                height={200}
+                slotProps={{
+                  legend: {
+                    direction: 'row',
+                    position: { vertical: 'bottom', horizontal: 'middle' },
+                    padding: 0,
+                  },
+                }}
+              />
+            ) : (
+              <Stack alignItems="center" justifyContent="center" sx={{ height: 200 }}>
+                <Typography variant="body2" color="text.secondary">
+                  No data available
+                </Typography>
+              </Stack>
+            )}
+          </Paper>
+        </Grid>
       </Grid>
 
       <Stack spacing={{ xs: 2, sm: 3 }} sx={{ mt: { xs: 4, sm: 5 } }}>

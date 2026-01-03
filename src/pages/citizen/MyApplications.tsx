@@ -1,19 +1,26 @@
-import { Box, Typography, Paper, Stack, Chip } from '@mui/material';
+import { Box, Typography, Paper, Stack, Chip, IconButton, Tooltip } from '@mui/material';
 import DescriptionIcon from '@mui/icons-material/Description';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import DownloadIcon from '@mui/icons-material/Download';
 import { useQuery } from '@tanstack/react-query';
 import { applicationsApi } from '../../api/applications.api';
-import Loader from '../../components/ui/Loader';
+import { TableSkeleton } from '../../components/ui/SkeletonLoader';
+import Breadcrumbs from '../../components/ui/Breadcrumbs';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
+import { useState } from 'react';
+import StatusTimeline from '../../components/ui/StatusTimeline';
+import { Dialog, DialogContent, DialogTitle } from '@mui/material';
 
 export default function MyApplications() {
+  const [selectedApp, setSelectedApp] = useState<any>(null);
   const { data: applications, isLoading } = useQuery({
     queryKey: ['my-applications'],
     queryFn: applicationsApi.getMyApplications,
   });
 
-  if (isLoading) {
-    return <Loader />;
-  }
+  const handleViewDetails = (app: any) => {
+    setSelectedApp(app);
+  };
 
   const columns: GridColDef[] = [
     {
@@ -65,10 +72,35 @@ export default function MyApplications() {
       width: 150,
       valueFormatter: (value) => new Date(value).toLocaleDateString(),
     },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 120,
+      sortable: false,
+      renderCell: (params) => (
+        <Stack direction="row" spacing={0.5}>
+          <Tooltip title="View Details">
+            <IconButton 
+              size="small" 
+              onClick={() => handleViewDetails(params.row)}
+              sx={{ color: 'primary.main' }}
+            >
+              <VisibilityIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Download">
+            <IconButton size="small" sx={{ color: 'success.main' }}>
+              <DownloadIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+      ),
+    },
   ];
 
   return (
     <Box>
+      <Breadcrumbs />
       <Stack spacing={{ xs: 1, sm: 2 }} sx={{ mb: { xs: 3, sm: 4 } }}>
         <Typography variant="h4" fontWeight={700}>
           My Applications
@@ -78,6 +110,9 @@ export default function MyApplications() {
         </Typography>
       </Stack>
 
+      {isLoading ? (
+        <TableSkeleton />
+      ) : (
       <Paper 
         elevation={0} 
         sx={{ 
@@ -139,6 +174,59 @@ export default function MyApplications() {
           </Stack>
         )}
       </Paper>
+      )}
+
+      <Dialog
+        open={Boolean(selectedApp)}
+        onClose={() => setSelectedApp(null)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: { borderRadius: '12px' },
+        }}
+      >
+        <DialogTitle>
+          <Typography variant="h6" fontWeight={600}>
+            Application Details
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {selectedApp?.applicationNumber}
+          </Typography>
+        </DialogTitle>
+        <DialogContent>
+          {selectedApp && (
+            <Stack spacing={3}>
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" color="text.secondary">
+                  Location
+                </Typography>
+                <Typography variant="body1">{selectedApp.parcelLocation}</Typography>
+              </Stack>
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" color="text.secondary">
+                  Area
+                </Typography>
+                <Typography variant="body1">{selectedApp.area} sq m</Typography>
+              </Stack>
+              <StatusTimeline 
+                currentStatus={selectedApp.status}
+                submittedAt={selectedApp.submittedAt}
+                reviewedAt={selectedApp.reviewedAt}
+              />
+              {selectedApp.comments && (
+                <Stack spacing={1}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    Comments
+                  </Typography>
+                  <Paper sx={{ p: 2, bgcolor: 'grey.50' }}>
+                    <Typography variant="body2">{selectedApp.comments}</Typography>
+                  </Paper>
+                </Stack>
+              )}
+            </Stack>
+          )}
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 }

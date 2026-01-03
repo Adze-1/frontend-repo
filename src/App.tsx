@@ -8,6 +8,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { store } from './store';
 import theme from './theme';
 import AppRoutes from './routes/AppRoutes';
+import { ToastProvider } from './components/ui/Toast';
 
 const createEmotionCache = () => {
   return createCache({
@@ -33,9 +34,11 @@ function App() {
         <CssBaseline />
         <QueryClientProvider client={queryClient}>
           <Provider store={store}>
-            <BrowserRouter>
-              <AppRoutes />
-            </BrowserRouter>
+            <ToastProvider>
+              <BrowserRouter>
+                <AppRoutes />
+              </BrowserRouter>
+            </ToastProvider>
           </Provider>
         </QueryClientProvider>
       </ThemeProvider>

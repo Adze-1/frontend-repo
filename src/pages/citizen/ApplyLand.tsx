@@ -1,11 +1,15 @@
 import { Box, Typography, Paper, Stack } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import LandApplicationForm from '../../components/forms/LandApplicationForm';
+import Breadcrumbs from '../../components/ui/Breadcrumbs';
+import { useToast } from '../../components/ui/Toast';
 
 export default function ApplyLand() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const handleSuccess = () => {
+    showToast('Application submitted successfully! Redirecting...', 'success');
     setTimeout(() => {
       navigate('/citizen/applications');
     }, 2000);
@@ -13,6 +17,7 @@ export default function ApplyLand() {
 
   return (
     <Box>
+      <Breadcrumbs />
       <Stack spacing={{ xs: 1, sm: 2 }} sx={{ mb: { xs: 3, sm: 4 } }}>
         <Typography variant="h4" fontWeight={700}>
           Apply for Land Title

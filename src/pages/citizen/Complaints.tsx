@@ -2,7 +2,8 @@ import { Box, Typography, Paper, Stack, Button as MuiButton, Chip } from '@mui/m
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { complaintsApi } from '../../api/complaints.api';
-import Loader from '../../components/ui/Loader';
+import { TableSkeleton } from '../../components/ui/SkeletonLoader';
+import Breadcrumbs from '../../components/ui/Breadcrumbs';
 import Modal from '../../components/ui/Modal';
 import ComplaintForm from '../../components/forms/ComplaintForm';
 import AddIcon from '@mui/icons-material/Add';
@@ -16,10 +17,6 @@ export default function Complaints() {
     queryKey: ['my-complaints'],
     queryFn: complaintsApi.getMyComplaints,
   });
-
-  if (isLoading) {
-    return <Loader />;
-  }
 
   const columns: GridColDef[] = [
     {
@@ -67,6 +64,7 @@ export default function Complaints() {
 
   return (
     <Box>
+      <Breadcrumbs />
       <Stack 
         direction={{ xs: 'column', sm: 'row' }} 
         spacing={{ xs: 2, sm: 0 }}
@@ -98,6 +96,9 @@ export default function Complaints() {
         </MuiButton>
       </Stack>
 
+      {isLoading ? (
+        <TableSkeleton />
+      ) : (
       <Paper 
         elevation={0} 
         sx={{ 
@@ -159,6 +160,7 @@ export default function Complaints() {
           </Stack>
         )}
       </Paper>
+      )}
 
       <Modal
         open={isModalOpen}
