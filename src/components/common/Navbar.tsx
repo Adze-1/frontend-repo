@@ -1,7 +1,8 @@
-import { AppBar, Toolbar, Typography, IconButton, Badge, Menu, MenuItem, Stack, Avatar, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Box, useMediaQuery, useTheme, Chip } from '@mui/material';
+import { AppBar, Toolbar, Typography, IconButton, Badge, Menu, MenuItem, Stack, Avatar, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Box, useMediaQuery, useTheme, Chip, Divider } from '@mui/material';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import DescriptionIcon from '@mui/icons-material/Description';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
@@ -16,6 +17,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { logout } from '../../store/auth.store';
 import type { RootState } from '../../store';
 import { USER_ROLES } from '../../utils/constants';
+import { useTour } from '../../hooks/useTour';
 
 export default function Navbar() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -28,6 +30,7 @@ export default function Navbar() {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { user } = useSelector((state: RootState) => state.auth);
   const { unreadCount, notifications } = useSelector((state: RootState) => state.user);
+  const { restartTour } = useTour();
 
   const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -45,6 +48,11 @@ export default function Navbar() {
   const handleLogout = () => {
     dispatch(logout());
     navigate('/login');
+  };
+
+  const handleRestartTour = () => {
+    handleMenuClose();
+    restartTour();
   };
 
   const getMenuItems = () => {
@@ -225,7 +233,22 @@ export default function Navbar() {
           <Stack direction="row" spacing={{ xs: 1, sm: 2 }} alignItems="center">
             <IconButton 
               color="inherit" 
+              onClick={restartTour}
+              title="Take a Tour"
+              sx={{
+                bgcolor: 'rgba(255, 255, 255, 0.1)',
+                '&:hover': {
+                  bgcolor: 'rgba(255, 255, 255, 0.2)',
+                },
+              }}
+            >
+              <HelpOutlineIcon />
+            </IconButton>
+
+            <IconButton 
+              color="inherit" 
               onClick={handleNotifMenuOpen}
+              data-tour="notifications"
               sx={{
                 bgcolor: 'rgba(255, 255, 255, 0.1)',
                 '&:hover': {
@@ -241,6 +264,7 @@ export default function Navbar() {
             <IconButton 
               color="inherit" 
               onClick={handleProfileMenuOpen}
+              data-tour="profile-menu"
               sx={{ p: 0.5 }}
             >
               <Avatar 
@@ -293,12 +317,14 @@ export default function Navbar() {
               />
             </Stack>
           </MenuItem>
+          <Divider sx={{ my: 1 }} />
+          <MenuItem onClick={handleRestartTour}>
+            <HelpOutlineIcon sx={{ mr: 1.5 }} fontSize="small" />
+            Restart Tour
+          </MenuItem>
           <MenuItem 
             onClick={handleLogout}
             sx={{ 
-              mt: 1,
-              borderTop: '1px solid',
-              borderColor: 'divider',
               color: 'error.main',
             }}
           >

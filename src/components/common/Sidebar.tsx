@@ -25,28 +25,28 @@ export default function Sidebar() {
     switch (user.role) {
       case USER_ROLES.CITIZEN:
         return [
-          { text: 'Dashboard', icon: <DashboardIcon />, path: '/citizen/dashboard' },
-          { text: 'Apply for Land', icon: <DescriptionIcon />, path: '/citizen/apply' },
-          { text: 'My Applications', icon: <DescriptionIcon />, path: '/citizen/applications' },
-          { text: 'Verify Land', icon: <VerifiedUserIcon />, path: '/citizen/verify' },
-          { text: 'Complaints', icon: <ReportProblemIcon />, path: '/citizen/complaints' },
+          { text: 'Dashboard', icon: <DashboardIcon />, path: '/citizen/dashboard', tourId: null },
+          { text: 'Apply for Land', icon: <DescriptionIcon />, path: '/citizen/apply', tourId: 'sidebar-apply' },
+          { text: 'My Applications', icon: <DescriptionIcon />, path: '/citizen/applications', tourId: 'sidebar-applications' },
+          { text: 'Verify Land', icon: <VerifiedUserIcon />, path: '/citizen/verify', tourId: 'sidebar-verify' },
+          { text: 'Complaints', icon: <ReportProblemIcon />, path: '/citizen/complaints', tourId: 'sidebar-complaints' },
         ];
       case USER_ROLES.OFFICER:
         return [
-          { text: 'Dashboard', icon: <DashboardIcon />, path: '/officer/dashboard' },
-          { text: 'Review Applications', icon: <RateReviewIcon />, path: '/officer/applications' },
-          { text: 'Disputes', icon: <ReportProblemIcon />, path: '/officer/disputes' },
+          { text: 'Dashboard', icon: <DashboardIcon />, path: '/officer/dashboard', tourId: null },
+          { text: 'Review Applications', icon: <RateReviewIcon />, path: '/officer/applications', tourId: 'sidebar-applications' },
+          { text: 'Disputes', icon: <ReportProblemIcon />, path: '/officer/disputes', tourId: 'sidebar-disputes' },
         ];
       case USER_ROLES.SURVEYOR:
         return [
-          { text: 'Dashboard', icon: <DashboardIcon />, path: '/surveyor/dashboard' },
-          { text: 'Upload Survey', icon: <UploadFileIcon />, path: '/surveyor/upload' },
+          { text: 'Dashboard', icon: <DashboardIcon />, path: '/surveyor/dashboard', tourId: null },
+          { text: 'Upload Survey', icon: <UploadFileIcon />, path: '/surveyor/upload', tourId: 'sidebar-upload' },
         ];
       case USER_ROLES.ADMIN:
         return [
-          { text: 'Dashboard', icon: <DashboardIcon />, path: '/admin/dashboard' },
-          { text: 'Manage Users', icon: <PeopleIcon />, path: '/admin/users' },
-          { text: 'Reports', icon: <AssessmentIcon />, path: '/admin/reports' },
+          { text: 'Dashboard', icon: <DashboardIcon />, path: '/admin/dashboard', tourId: null },
+          { text: 'Manage Users', icon: <PeopleIcon />, path: '/admin/users', tourId: 'sidebar-users' },
+          { text: 'Reports', icon: <AssessmentIcon />, path: '/admin/reports', tourId: 'sidebar-reports' },
         ];
       default:
         return [];
@@ -93,12 +93,13 @@ export default function Sidebar() {
           </Typography>
         </Stack>
       </Toolbar>
-      <List sx={{ px: 1.5, py: 2 }}>
+      <List sx={{ px: 1.5, py: 2 }} data-tour="sidebar-menu">
         {menuItems.map((item) => (
           <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
             <ListItemButton
               selected={location.pathname === item.path}
               onClick={() => navigate(item.path)}
+              data-tour={item.tourId || undefined}
               sx={{
                 borderRadius: '8px',
                 transition: 'all 0.2s ease',

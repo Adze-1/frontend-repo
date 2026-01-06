@@ -7,6 +7,8 @@ import { complaintsApi } from '../../api/complaints.api';
 import { DashboardCardsSkeleton } from '../../components/ui/SkeletonLoader';
 import Breadcrumbs from '../../components/ui/Breadcrumbs';
 import QuickActions from '../../components/ui/QuickActions';
+import TourGuide from '../../components/ui/TourGuide';
+import { useTour } from '../../hooks/useTour';
 import DescriptionIcon from '@mui/icons-material/Description';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -16,6 +18,7 @@ import { PieChart } from '@mui/x-charts/PieChart';
 
 export default function CitizenDashboard() {
   const { user } = useSelector((state: RootState) => state.auth);
+  const { showTour, tourSteps, completeTour, skipTour } = useTour();
   const { data: applications, isLoading: applicationsLoading } = useQuery({
     queryKey: ['my-applications'],
     queryFn: applicationsApi.getMyApplications,
@@ -75,8 +78,12 @@ export default function CitizenDashboard() {
 
   return (
     <Box>
+      {showTour && tourSteps.length > 0 && (
+        <TourGuide steps={tourSteps} onComplete={completeTour} onSkip={skipTour} />
+      )}
+      
       <Breadcrumbs />
-      <Stack spacing={{ xs: 1, sm: 2 }} sx={{ mb: { xs: 3, sm: 4 } }}>
+      <Stack spacing={{ xs: 1, sm: 2 }} sx={{ mb: { xs: 3, sm: 4 } }} data-tour="welcome">
         <Typography variant="h4" fontWeight={700}>
           Welcome back, {user?.name?.split(' ')[0] || 'User'}
         </Typography>
@@ -88,8 +95,8 @@ export default function CitizenDashboard() {
       {applicationsLoading || complaintsLoading ? (
         <DashboardCardsSkeleton />
       ) : (
-      <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
-        {stats.map((stat) => (
+      <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }} data-tour="dashboard-cards">
+        {stats.map((stat, index) => (
           <Grid key={stat.title} size={{ xs: 12, sm: 6, lg: 3 }}>
             <Paper
               elevation={0}
@@ -103,9 +110,20 @@ export default function CitizenDashboard() {
                 position: 'relative',
                 overflow: 'hidden',
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                animation: `fadeInUp 0.5s ease-out ${index * 0.1}s both`,
+                '@keyframes fadeInUp': {
+                  from: {
+                    opacity: 0,
+                    transform: 'translateY(30px)',
+                  },
+                  to: {
+                    opacity: 1,
+                    transform: 'translateY(0)',
+                  },
+                },
                 '&:hover': {
-                  transform: 'translateY(-6px)',
-                  boxShadow: 6,
+                  transform: 'translateY(-8px) scale(1.02)',
+                  boxShadow: 8,
                 },
                 '&::before': {
                   content: '""',
@@ -204,7 +222,7 @@ export default function CitizenDashboard() {
       )}
 
       <Grid container spacing={{ xs: 2, sm: 3 }} sx={{ mt: { xs: 3, sm: 4 } }}>
-        <Grid size={{ xs: 12, md: 7 }}>
+        <Grid size={{ xs: 12, md: 7 }} data-tour="quick-actions">
           <QuickActions />
         </Grid>
         <Grid size={{ xs: 12, md: 5 }}>
@@ -255,7 +273,7 @@ export default function CitizenDashboard() {
         </Grid>
       </Grid>
 
-      <Stack spacing={{ xs: 2, sm: 3 }} sx={{ mt: { xs: 4, sm: 5 } }}>
+      <Stack spacing={{ xs: 2, sm: 3 }} sx={{ mt: { xs: 4, sm: 5 } }} data-tour="recent-applications">
         <Paper 
           elevation={0} 
           sx={{ 

@@ -57,25 +57,38 @@ export default function Reports() {
         </Grid>
 
         <Grid size={{ xs: 12, lg: 4 }}>
-          <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 } }}>
+          <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 }, height: '100%' }}>
             <Typography variant="h6" gutterBottom fontWeight="bold" sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>
               Applications by Status
             </Typography>
-            <Stack alignItems="center" justifyContent="center">
+            <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', mt: 2 }}>
               <PieChart
                 series={[
                   {
                     data: applicationsByStatus,
-                    innerRadius: 30,
-                    outerRadius: 100,
+                    innerRadius: isMobile ? 30 : 40,
                     paddingAngle: 2,
                     cornerRadius: 5,
+                    highlightScope: { faded: 'global', highlighted: 'item' },
+                    faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
                   },
                 ]}
+                width={isMobile ? 350 : 400}
                 height={isMobile ? 250 : 300}
-                margin={{ left: isMobile ? 0 : undefined }}
+                margin={{ top: 10, bottom: 50, left: 10, right: 10 }}
+                slotProps={{
+                  legend: {
+                    direction: 'row',
+                    position: { vertical: 'bottom', horizontal: 'middle' },
+                    padding: 0,
+                    itemMarkWidth: 12,
+                    itemMarkHeight: 12,
+                    markGap: 5,
+                    itemGap: 10,
+                  },
+                }}
               />
-            </Stack>
+            </Box>
           </Paper>
         </Grid>
       </Grid>

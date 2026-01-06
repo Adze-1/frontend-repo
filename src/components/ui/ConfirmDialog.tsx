@@ -1,4 +1,6 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box, Zoom } from '@mui/material';
+import { forwardRef } from 'react';
+import type { TransitionProps } from '@mui/material/transitions';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
@@ -13,6 +15,15 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   onCancel: () => void;
 }
+
+const Transition = forwardRef(function Transition(
+  props: TransitionProps & {
+    children: React.ReactElement;
+  },
+  ref: React.Ref<unknown>,
+) {
+  return <Zoom ref={ref} {...props} timeout={300} />;
+});
 
 export default function ConfirmDialog({
   open,
@@ -52,6 +63,7 @@ export default function ConfirmDialog({
       onClose={onCancel}
       maxWidth="xs"
       fullWidth
+      TransitionComponent={Transition}
       PaperProps={{
         sx: {
           borderRadius: '12px',
@@ -60,7 +72,27 @@ export default function ConfirmDialog({
       }}
     >
       <DialogTitle sx={{ textAlign: 'center', pt: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+        <Box 
+          sx={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            mb: 2,
+            animation: open ? 'iconPulse 0.5s ease-out' : 'none',
+            '@keyframes iconPulse': {
+              '0%': {
+                transform: 'scale(0.8)',
+                opacity: 0,
+              },
+              '50%': {
+                transform: 'scale(1.1)',
+              },
+              '100%': {
+                transform: 'scale(1)',
+                opacity: 1,
+              },
+            },
+          }}
+        >
           {getIcon()}
         </Box>
         <Typography variant="h6" fontWeight={600}>
@@ -76,7 +108,13 @@ export default function ConfirmDialog({
         <Button 
           onClick={onCancel} 
           variant="outlined"
-          sx={{ minWidth: 100 }}
+          sx={{ 
+            minWidth: 100,
+            transition: 'all 0.2s ease',
+            '&:hover': {
+              transform: 'scale(1.05)',
+            },
+          }}
         >
           {cancelText}
         </Button>
@@ -84,7 +122,13 @@ export default function ConfirmDialog({
           onClick={onConfirm} 
           variant="contained"
           color={getColor()}
-          sx={{ minWidth: 100 }}
+          sx={{ 
+            minWidth: 100,
+            transition: 'all 0.2s ease',
+            '&:hover': {
+              transform: 'scale(1.05)',
+            },
+          }}
         >
           {confirmText}
         </Button>

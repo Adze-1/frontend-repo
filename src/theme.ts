@@ -171,6 +171,28 @@ const theme = createTheme({
     '0px 48px 96px rgba(0, 0, 0, 0.28)',
   ],
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        html: {
+          scrollBehavior: 'smooth',
+        },
+        body: {
+          '&::-webkit-scrollbar': {
+            width: '10px',
+          },
+          '&::-webkit-scrollbar-track': {
+            background: '#f1f1f1',
+          },
+          '&::-webkit-scrollbar-thumb': {
+            background: '#888',
+            borderRadius: '5px',
+            '&:hover': {
+              background: '#555',
+            },
+          },
+        },
+      },
+    },
     MuiButton: {
       styleOverrides: {
         root: {
@@ -179,13 +201,19 @@ const theme = createTheme({
           fontWeight: 500,
           padding: '8px 20px',
           boxShadow: 'none',
+          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           '&:hover': {
             boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+            transform: 'translateY(-2px)',
+          },
+          '&:active': {
+            transform: 'translateY(0)',
           },
         },
         contained: {
           '&:hover': {
-            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+            boxShadow: '0px 6px 16px rgba(0, 0, 0, 0.15)',
+            transform: 'translateY(-2px) scale(1.02)',
           },
         },
         sizeLarge: {
@@ -198,6 +226,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           backgroundImage: 'none',
+          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
         },
         elevation1: {
           boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.05)',
@@ -216,6 +245,11 @@ const theme = createTheme({
           borderRadius: '12px',
           border: '1px solid',
           borderColor: 'rgba(0, 0, 0, 0.06)',
+          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+          '&:hover': {
+            transform: 'translateY(-4px)',
+            boxShadow: '0px 8px 24px rgba(0, 0, 0, 0.12)',
+          },
         },
       },
     },
@@ -257,10 +291,41 @@ const theme = createTheme({
         root: {
           borderRadius: '8px',
           margin: '2px 8px',
+          transition: 'all 0.2s ease',
           '&.Mui-selected': {
             backgroundColor: 'rgba(70, 130, 180, 0.12)',
             '&:hover': {
               backgroundColor: 'rgba(70, 130, 180, 0.16)',
+            },
+          },
+        },
+      },
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          transition: 'all 0.2s ease',
+          '&:hover': {
+            transform: 'scale(1.1)',
+          },
+          '&:active': {
+            transform: 'scale(0.95)',
+          },
+        },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          animation: 'slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+          '@keyframes slideIn': {
+            from: {
+              opacity: 0,
+              transform: 'translateY(-30px)',
+            },
+            to: {
+              opacity: 1,
+              transform: 'translateY(0)',
             },
           },
         },
