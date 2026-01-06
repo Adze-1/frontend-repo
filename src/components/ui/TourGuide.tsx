@@ -79,153 +79,16 @@ export default function TourGuide({ steps, onComplete, onSkip }: TourGuideProps)
     if (!targetRect) return {};
     
     const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+    const tooltipWidth = viewportWidth < 600 ? 'calc(100vw - 32px)' : viewportWidth < 900 ? 380 : viewportWidth < 1200 ? 420 : 460;
     
-    // For small screens, always center
-    if (viewportWidth < 600) {
-      return {
-        left: '50%',
-        top: '50%',
-        transform: 'translate(-50%, -50%)',
-        maxWidth: 'calc(100vw - 32px)',
-      };
-    }
-    
-    // Responsive tooltip dimensions
-    const tooltipWidth = viewportWidth < 900 ? 340 : viewportWidth < 1200 ? 380 : 420;
-    const tooltipHeight = 300; // Estimated height
-    const spacing = viewportWidth < 900 ? 16 : 20;
-    const edgePadding = 16;
-    
-    let placement = steps[currentStep].placement || 'bottom';
-    let position: any = {};
-    
-    // Calculate initial position based on placement
-    const calculatePosition = (p: string) => {
-      switch (p) {
-        case 'top':
-          return {
-            left: targetRect.left + targetRect.width / 2,
-            top: targetRect.top - spacing,
-            transform: 'translate(-50%, -100%)',
-          };
-        case 'bottom':
-          return {
-            left: targetRect.left + targetRect.width / 2,
-            top: targetRect.bottom + spacing,
-            transform: 'translateX(-50%)',
-          };
-        case 'left':
-          return {
-            left: targetRect.left - spacing,
-            top: targetRect.top + targetRect.height / 2,
-            transform: 'translate(-100%, -50%)',
-          };
-        case 'right':
-          return {
-            left: targetRect.right + spacing,
-            top: targetRect.top + targetRect.height / 2,
-            transform: 'translateY(-50%)',
-          };
-        default:
-          return {
-            left: targetRect.left + targetRect.width / 2,
-            top: targetRect.bottom + spacing,
-            transform: 'translateX(-50%)',
-          };
-      }
+    // Always center the tooltip for consistent experience across all screen sizes
+    return {
+      left: '50%',
+      top: '50%',
+      transform: 'translate(-50%, -50%)',
+      maxWidth: typeof tooltipWidth === 'string' ? tooltipWidth : tooltipWidth,
+      tooltipWidth,
     };
-    
-    position = calculatePosition(placement);
-    
-    // Smart collision detection
-    const getActualTooltipBounds = (pos: any) => {
-      const tempLeft = typeof pos.left === 'number' ? pos.left : 0;
-      const tempTop = typeof pos.top === 'number' ? pos.top : 0;
-      
-      let adjustedLeft = tempLeft;
-      let adjustedTop = tempTop;
-      
-      if (pos.transform?.includes('translateX(-50%)')) {
-        adjustedLeft = tempLeft - tooltipWidth / 2;
-      } else if (pos.transform?.includes('translate(-50%, -100%)')) {
-        adjustedLeft = tempLeft - tooltipWidth / 2;
-        adjustedTop = tempTop - tooltipHeight;
-      } else if (pos.transform?.includes('translate(-100%, -50%)')) {
-        adjustedLeft = tempLeft - tooltipWidth;
-        adjustedTop = tempTop - tooltipHeight / 2;
-      } else if (pos.transform?.includes('translateY(-50%)')) {
-        adjustedTop = tempTop - tooltipHeight / 2;
-      }
-      
-      return {
-        left: adjustedLeft,
-        top: adjustedTop,
-        right: adjustedLeft + tooltipWidth,
-        bottom: adjustedTop + tooltipHeight,
-      };
-    };
-    
-    const bounds = getActualTooltipBounds(position);
-    
-    // Check if tooltip goes outside viewport
-    const isOutOfBounds = 
-      bounds.left < edgePadding ||
-      bounds.right > viewportWidth - edgePadding ||
-      bounds.top < edgePadding ||
-      bounds.bottom > viewportHeight - edgePadding;
-    
-    // Try alternative placements if out of bounds
-    if (isOutOfBounds) {
-      const placements = ['bottom', 'top', 'right', 'left'];
-      let bestPosition = position;
-      let minOutOfBounds = Infinity;
-      
-      for (const p of placements) {
-        const testPos = calculatePosition(p);
-        const testBounds = getActualTooltipBounds(testPos);
-        
-        const outOfBoundsAmount = 
-          Math.max(0, edgePadding - testBounds.left) +
-          Math.max(0, testBounds.right - (viewportWidth - edgePadding)) +
-          Math.max(0, edgePadding - testBounds.top) +
-          Math.max(0, testBounds.bottom - (viewportHeight - edgePadding));
-        
-        if (outOfBoundsAmount < minOutOfBounds) {
-          minOutOfBounds = outOfBoundsAmount;
-          bestPosition = testPos;
-        }
-        
-        if (outOfBoundsAmount === 0) break;
-      }
-      
-      position = bestPosition;
-    }
-    
-    // Final boundary adjustments
-    if (typeof position.left === 'number') {
-      if (position.transform?.includes('translateX(-50%)')) {
-        const centerLeft = position.left - tooltipWidth / 2;
-        if (centerLeft < edgePadding) {
-          position.left = tooltipWidth / 2 + edgePadding;
-        } else if (centerLeft + tooltipWidth > viewportWidth - edgePadding) {
-          position.left = viewportWidth - edgePadding - tooltipWidth / 2;
-        }
-      }
-    }
-    
-    if (typeof position.top === 'number') {
-      if (position.transform?.includes('translateY(-50%)')) {
-        const centerTop = position.top - tooltipHeight / 2;
-        if (centerTop < edgePadding) {
-          position.top = tooltipHeight / 2 + edgePadding;
-        } else if (centerTop + tooltipHeight > viewportHeight - edgePadding) {
-          position.top = viewportHeight - edgePadding - tooltipHeight / 2;
-        }
-      }
-    }
-    
-    return { ...position, tooltipWidth };
   };
 
   return (
@@ -246,8 +109,8 @@ export default function TourGuide({ steps, onComplete, onSkip }: TourGuideProps)
           onClick={onSkip}
         />
 
-        {/* Spotlight */}
-        {targetRect && window.innerWidth >= 600 && (
+        {/* Spotlight - show on all screens to highlight the target element */}
+        {targetRect && (
           <>
             <Box
               sx={{
@@ -293,17 +156,18 @@ export default function TourGuide({ steps, onComplete, onSkip }: TourGuideProps)
 
         {/* Tooltip */}
         {targetRect && (
-          <Paper
+            <Paper
             elevation={12}
             sx={{
               position: 'fixed',
               ...getTooltipPosition(),
               width: { 
                 xs: 'calc(100vw - 32px)', 
-                sm: getTooltipPosition().tooltipWidth || 380,
-                md: getTooltipPosition().tooltipWidth || 420,
+                sm: 380,
+                md: 420,
+                lg: 460,
               },
-              maxWidth: { xs: 'calc(100vw - 32px)', sm: '90vw', md: 500 },
+              maxWidth: { xs: 'calc(100vw - 32px)', sm: '90vw', md: '80vw', lg: 500 },
               zIndex: 10000,
               borderRadius: { xs: '12px', sm: '16px' },
               overflow: 'hidden',
@@ -315,11 +179,11 @@ export default function TourGuide({ steps, onComplete, onSkip }: TourGuideProps)
               '@keyframes slideIn': {
                 from: {
                   opacity: 0,
-                  transform: getTooltipPosition().transform + ' scale(0.92)',
+                  transform: 'translate(-50%, -50%) scale(0.92)',
                 },
                 to: {
                   opacity: 1,
-                  transform: getTooltipPosition().transform + ' scale(1)',
+                  transform: 'translate(-50%, -50%) scale(1)',
                 },
               },
             }}

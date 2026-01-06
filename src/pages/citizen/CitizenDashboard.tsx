@@ -109,7 +109,8 @@ export default function CitizenDashboard() {
                 bgcolor: stat.color,
                 position: 'relative',
                 overflow: 'hidden',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                cursor: 'pointer',
+                transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
                 animation: `fadeInUp 0.5s ease-out ${index * 0.1}s both`,
                 '@keyframes fadeInUp': {
                   from: {
@@ -122,8 +123,21 @@ export default function CitizenDashboard() {
                   },
                 },
                 '&:hover': {
-                  transform: 'translateY(-8px) scale(1.02)',
-                  boxShadow: 8,
+                  transform: 'translateY(-12px) scale(1.03) rotate(-0.5deg)',
+                  boxShadow: '0 20px 40px rgba(0, 0, 0, 0.25)',
+                  borderColor: 'rgba(255, 255, 255, 0.3)',
+                  '& .card-icon': {
+                    transform: 'scale(1.15) rotate(5deg)',
+                  },
+                  '& .stat-value': {
+                    transform: 'scale(1.08)',
+                  },
+                  '&::before': {
+                    background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 100%)',
+                  },
+                  '&::after': {
+                    opacity: 1,
+                  },
                 },
                 '&::before': {
                   content: '""',
@@ -134,12 +148,26 @@ export default function CitizenDashboard() {
                   height: '100%',
                   background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%)',
                   pointerEvents: 'none',
+                  transition: 'background 0.4s ease',
+                },
+                '&::after': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                  background: 'radial-gradient(circle at top right, rgba(255,255,255,0.15) 0%, transparent 70%)',
+                  opacity: 0,
+                  transition: 'opacity 0.4s ease',
+                  pointerEvents: 'none',
                 },
               }}
             >
               <Stack spacing={2}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                   <Box 
+                    className="card-icon"
                     sx={{ 
                       p: 1.5,
                       borderRadius: '10px',
@@ -147,18 +175,21 @@ export default function CitizenDashboard() {
                       backdropFilter: 'blur(10px)',
                       display: 'inline-flex',
                       color: 'white',
+                      transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
                     }}
                   >
                     {stat.icon}
                   </Box>
                   <Stack direction="row" alignItems="baseline" spacing={1}>
                     <Typography 
+                      className="stat-value"
                       variant="h3" 
                       fontWeight={700}
                       sx={{ 
                         fontSize: { xs: '2rem', sm: '2.5rem' },
                         lineHeight: 1,
                         color: 'white',
+                        transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
                       }}
                     >
                       {stat.value}

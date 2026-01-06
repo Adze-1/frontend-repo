@@ -7,8 +7,6 @@ import Navbar from '../components/common/Navbar';
 import Sidebar from '../components/common/Sidebar';
 import Footer from '../components/common/Footer';
 import PageTransition from '../components/ui/PageTransition';
-import TourGuide from '../components/ui/TourGuide';
-import { useTour } from '../hooks/useTour';
 import { USER_ROLES } from '../utils/constants';
 
 // Auth pages
@@ -40,8 +38,6 @@ import Reports from '../pages/admin/Reports';
 import NotFound from '../pages/NotFound';
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { showTour, tourSteps, completeTour, skipTour } = useTour();
-
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', flexDirection: 'column' }}>
       <Navbar />
@@ -63,15 +59,6 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
           <Footer />
         </Box>
       </Box>
-      
-      {/* Tour Guide */}
-      {showTour && tourSteps.length > 0 && (
-        <TourGuide
-          steps={tourSteps}
-          onComplete={completeTour}
-          onSkip={skipTour}
-        />
-      )}
     </Box>
   );
 }
