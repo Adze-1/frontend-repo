@@ -20,7 +20,8 @@ export default function LandApplicationForm({ onSuccess }: LandApplicationFormPr
   const applicationMutation = useMutation({
     mutationFn: applicationsApi.create,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['applications'] });
+      queryClient.invalidateQueries({ queryKey: ['my-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['all-applications'] });
       onSuccess?.();
     },
   });

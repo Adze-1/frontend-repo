@@ -1,6 +1,5 @@
 import axiosInstance from './axios';
 import type { User } from '../utils/auth';
-import { mockApi, USE_MOCK_API } from './mock-api';
 
 export interface LoginRequest {
   email: string;
@@ -22,17 +21,11 @@ export interface AuthResponse {
 
 export const authApi = {
   login: async (data: LoginRequest): Promise<AuthResponse> => {
-    if (USE_MOCK_API) {
-      return mockApi.login(data.email, data.password);
-    }
     const response = await axiosInstance.post<AuthResponse>('/auth/login', data);
     return response.data;
   },
 
   register: async (data: RegisterRequest): Promise<AuthResponse> => {
-    if (USE_MOCK_API) {
-      return mockApi.register(data);
-    }
     const response = await axiosInstance.post<AuthResponse>('/auth/register', data);
     return response.data;
   },

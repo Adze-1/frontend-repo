@@ -3,30 +3,54 @@ import PeopleIcon from '@mui/icons-material/People';
 import DescriptionIcon from '@mui/icons-material/Description';
 import MapIcon from '@mui/icons-material/Map';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
+import { useQuery } from '@tanstack/react-query';
+import { applicationsApi } from '../../api/applications.api';
+import { complaintsApi } from '../../api/complaints.api';
+import { parcelsApi } from '../../api/parcels.api';
+import Loader from '../../components/ui/Loader';
 
 export default function AdminDashboard() {
+  const { data: applications, isLoading: applicationsLoading } = useQuery({
+    queryKey: ['all-applications'],
+    queryFn: applicationsApi.getAll,
+  });
+
+  const { data: complaints, isLoading: complaintsLoading } = useQuery({
+    queryKey: ['all-complaints'],
+    queryFn: complaintsApi.getAll,
+  });
+
+  const { data: parcels, isLoading: parcelsLoading } = useQuery({
+    queryKey: ['all-parcels'],
+    queryFn: parcelsApi.getAll,
+  });
+
+  if (applicationsLoading || complaintsLoading || parcelsLoading) {
+    return <Loader />;
+  }
+
   const stats = [
     {
       title: 'Total Users',
-      value: 156,
+      value: 'N/A',
       icon: <PeopleIcon sx={{ fontSize: 40 }} />,
       color: 'primary.main',
     },
     {
       title: 'Total Applications',
-      value: 428,
+      value: applications?.length || 0,
       icon: <DescriptionIcon sx={{ fontSize: 40 }} />,
       color: 'success.main',
     },
     {
       title: 'Land Parcels',
-      value: 1242,
+      value: parcels?.length || 0,
       icon: <MapIcon sx={{ fontSize: 40 }} />,
       color: 'info.main',
     },
     {
       title: 'Total Complaints',
-      value: 23,
+      value: complaints?.length || 0,
       icon: <ReportProblemIcon sx={{ fontSize: 40 }} />,
       color: 'warning.main',
     },

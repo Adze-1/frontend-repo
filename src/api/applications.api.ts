@@ -1,6 +1,5 @@
 import axiosInstance from './axios';
 import type { ApplicationStatus } from '../utils/constants';
-import { mockApi, USE_MOCK_API } from './mock-api';
 
 export interface Application {
   id: string;
@@ -31,9 +30,6 @@ export interface UpdateApplicationStatusRequest {
 
 export const applicationsApi = {
   getAll: async (): Promise<Application[]> => {
-    if (USE_MOCK_API) {
-      return mockApi.getAllApplications();
-    }
     const response = await axiosInstance.get<Application[]>('/applications');
     return response.data;
   },
@@ -44,17 +40,11 @@ export const applicationsApi = {
   },
 
   getMyApplications: async (): Promise<Application[]> => {
-    if (USE_MOCK_API) {
-      return mockApi.getMyApplications();
-    }
     const response = await axiosInstance.get<Application[]>('/applications/my');
     return response.data;
   },
 
   create: async (data: CreateApplicationRequest): Promise<Application> => {
-    if (USE_MOCK_API) {
-      return mockApi.createApplication(data);
-    }
     const formData = new FormData();
     formData.append('parcelLocation', data.parcelLocation);
     formData.append('area', data.area.toString());

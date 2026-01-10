@@ -19,7 +19,8 @@ export default function ComplaintForm({ onSuccess }: ComplaintFormProps) {
   const complaintMutation = useMutation({
     mutationFn: complaintsApi.create,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['complaints'] });
+      queryClient.invalidateQueries({ queryKey: ['my-complaints'] });
+      queryClient.invalidateQueries({ queryKey: ['all-complaints'] });
       onSuccess?.();
     },
   });

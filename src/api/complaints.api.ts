@@ -1,6 +1,5 @@
 import axiosInstance from './axios';
 import type { ComplaintStatus } from '../utils/constants';
-import { mockApi, USE_MOCK_API } from './mock-api';
 
 export interface Complaint {
   id: string;
@@ -29,9 +28,6 @@ export interface RespondToComplaintRequest {
 
 export const complaintsApi = {
   getAll: async (): Promise<Complaint[]> => {
-    if (USE_MOCK_API) {
-      return mockApi.getAllComplaints();
-    }
     const response = await axiosInstance.get<Complaint[]>('/complaints');
     return response.data;
   },
@@ -42,17 +38,11 @@ export const complaintsApi = {
   },
 
   getMyComplaints: async (): Promise<Complaint[]> => {
-    if (USE_MOCK_API) {
-      return mockApi.getMyComplaints();
-    }
     const response = await axiosInstance.get<Complaint[]>('/complaints/my');
     return response.data;
   },
 
   create: async (data: CreateComplaintRequest): Promise<Complaint> => {
-    if (USE_MOCK_API) {
-      return mockApi.createComplaint(data);
-    }
     const response = await axiosInstance.post<Complaint>('/complaints', data);
     return response.data;
   },

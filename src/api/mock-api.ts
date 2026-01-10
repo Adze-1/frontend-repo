@@ -252,4 +252,4 @@ export const mockApi = {
 };
 
 // Flag to enable/disable mock API
-export const USE_MOCK_API = true;
+export const USE_MOCK_API = false;

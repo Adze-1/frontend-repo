@@ -87,8 +87,8 @@ export default function QuickActions() {
         Quick Actions
       </Typography>
       <Grid container spacing={2}>
-        {actions.map((action) => (
-          <Grid key={action.title} size={{ xs: 12, sm: 6, md: 3 }}>
+        {actions.map((action, index) => (
+          <Grid key={`action-${index}-${action.title}`} size={{ xs: 12, sm: 6, md: 3 }}>
             <Button
               fullWidth
               onClick={() => navigate(action.path)}

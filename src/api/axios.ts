@@ -28,7 +28,18 @@ axiosInstance.interceptors.response.use(
     if (error.response?.status === 401) {
       window.location.href = '/login';
     }
-    return Promise.reject(error);
+    
+    // Extract error message from response
+    const message = error.response?.data?.message || error.message || 'An error occurred';
+    const enhancedError = new Error(message);
+    
+    // Preserve original error properties
+    Object.assign(enhancedError, {
+      response: error.response,
+      status: error.response?.status,
+    });
+    
+    return Promise.reject(enhancedError);
   }
 );
 

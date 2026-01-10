@@ -1,5 +1,4 @@
 import axiosInstance from './axios';
-import { mockApi, USE_MOCK_API } from './mock-api';
 
 export interface Parcel {
   id: string;
@@ -29,9 +28,6 @@ export const parcelsApi = {
   },
 
   verify: async (data: VerifyLandRequest): Promise<Parcel | null> => {
-    if (USE_MOCK_API) {
-      return mockApi.verifyParcel(data);
-    }
     const response = await axiosInstance.post<Parcel | null>('/parcels/verify', data);
     return response.data;
   },
