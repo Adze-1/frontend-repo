@@ -13,6 +13,102 @@ A modern web application for digitizing land acquisition and management processe
 - 📢 **Complaints System**: Submit and track land disputes and complaints
 - 📈 **Survey Management**: Surveyors can upload GIS boundary data
 
+## OpenLayers Map Integration
+
+The application includes a comprehensive OpenLayers integration for interactive mapping features.
+
+### Map Features
+
+- **Interactive Map Component**: Reusable map component with markers and polygon support
+- **Geocoding**: Address search and reverse geocoding using Nominatim (OpenStreetMap)
+- **Map Utilities**: Helper functions for distance calculation, area calculation, coordinate formatting, etc.
+- **Land Parcel Visualization**: Display and manage land parcels as polygons on the map
+- **Marker Management**: Add, remove, and interact with map markers
+- **Custom Controls**: Zoom controls and map navigation
+- **Click Interactions**: Click on map to get coordinates and add markers/parcels
+
+### Map Component Usage
+
+```tsx
+import Map from './components/common/Map';
+
+// Basic usage
+<Map
+  center={[121.0244, 14.5547]} // [longitude, latitude]
+  zoom={12}
+  height={500}
+  markers={[
+    {
+      id: '1',
+      coordinates: [121.0244, 14.5547],
+      label: 'City Hall',
+      color: '#4682b4',
+      onClick: () => console.log('Marker clicked'),
+    },
+  ]}
+  polygons={[
+    {
+      id: '1',
+      coordinates: [
+        [
+          [121.02, 14.55],
+          [121.03, 14.55],
+          [121.03, 14.56],
+          [121.02, 14.56],
+          [121.02, 14.55],
+        ],
+      ],
+      label: 'Land Parcel #1',
+      fillColor: 'rgba(46, 125, 50, 0.3)',
+      strokeColor: '#2e7d32',
+    },
+  ]}
+  onMapClick={(coords) => console.log('Clicked:', coords)}
+/>
+```
+
+### Map Utilities
+
+```tsx
+import {
+  calculateDistance,
+  calculatePolygonArea,
+  formatCoordinates,
+  geocodeAddress,
+  reverseGeocode,
+} from './utils/mapUtils';
+
+// Calculate distance between two points (in km)
+const distance = calculateDistance([121.02, 14.55], [121.03, 14.56]);
+
+// Calculate polygon area (in km²)
+const area = calculatePolygonArea([
+  [121.02, 14.55],
+  [121.03, 14.55],
+  [121.03, 14.56],
+  [121.02, 14.56],
+]);
+
+// Format coordinates for display
+const formatted = formatCoordinates([121.0244, 14.5547]);
+
+// Geocode an address
+const coords = await geocodeAddress('Manila, Philippines');
+
+// Reverse geocode coordinates
+const address = await reverseGeocode([121.0244, 14.5547]);
+```
+
+### Map Demo
+
+Visit `/map-demo` route (when authenticated) to see a full demonstration of the map features including:
+- Interactive marker placement
+- Land parcel creation and management
+- Address geocoding and search
+- Area calculations
+- Distance measurements
+- Coordinate display and formatting
+
 ## Tech Stack
 
 - **Frontend Framework**: React 18 with TypeScript
@@ -22,7 +118,7 @@ A modern web application for digitizing land acquisition and management processe
 - **State Management**: Redux Toolkit
 - **Data Fetching**: TanStack Query (React Query)
 - **Routing**: React Router v7
-- **GIS/Maps**: OpenLayers
+- **GIS/Maps**: OpenLayers 10
 - **Charts**: MUI X Charts & Recharts
 - **Data Grid**: MUI X Data Grid
 

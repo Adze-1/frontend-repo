@@ -10,6 +10,7 @@ import theme from './theme';
 import AppRoutes from './routes/AppRoutes';
 import { ToastProvider } from './components/ui/Toast';
 import NotificationManager from './components/common/NotificationManager';
+import ErrorBoundary from './components/common/ErrorBoundary';
 import { useSelector } from 'react-redux';
 import type { RootState } from './store';
 
@@ -45,16 +46,18 @@ function AppContent() {
 
 function App() {
   return (
-    <CacheProvider value={emotionCache}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <QueryClientProvider client={queryClient}>
-          <Provider store={store}>
-            <AppContent />
-          </Provider>
-        </QueryClientProvider>
-      </ThemeProvider>
-    </CacheProvider>
+    <ErrorBoundary>
+      <CacheProvider value={emotionCache}>
+        <ThemeProvider theme={theme}>
+          <CssBaseline />
+          <QueryClientProvider client={queryClient}>
+            <Provider store={store}>
+              <AppContent />
+            </Provider>
+          </QueryClientProvider>
+        </ThemeProvider>
+      </CacheProvider>
+    </ErrorBoundary>
   );
 }
 

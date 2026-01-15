@@ -7,6 +7,7 @@ import PeopleIcon from '@mui/icons-material/People';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import RateReviewIcon from '@mui/icons-material/RateReview';
+import MapIcon from '@mui/icons-material/Map';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store';
@@ -30,23 +31,27 @@ export default function Sidebar() {
           { text: 'My Applications', icon: <DescriptionIcon />, path: '/citizen/applications', tourId: 'sidebar-applications' },
           { text: 'Verify Land', icon: <VerifiedUserIcon />, path: '/citizen/verify', tourId: 'sidebar-verify' },
           { text: 'Complaints', icon: <ReportProblemIcon />, path: '/citizen/complaints', tourId: 'sidebar-complaints' },
+          { text: 'Interactive Map', icon: <MapIcon />, path: '/map-demo', tourId: 'sidebar-map' },
         ];
       case USER_ROLES.OFFICER:
         return [
           { text: 'Dashboard', icon: <DashboardIcon />, path: '/officer/dashboard', tourId: null },
           { text: 'Review Applications', icon: <RateReviewIcon />, path: '/officer/applications', tourId: 'sidebar-applications' },
           { text: 'Disputes', icon: <ReportProblemIcon />, path: '/officer/disputes', tourId: 'sidebar-disputes' },
+          { text: 'Interactive Map', icon: <MapIcon />, path: '/map-demo', tourId: 'sidebar-map' },
         ];
       case USER_ROLES.SURVEYOR:
         return [
           { text: 'Dashboard', icon: <DashboardIcon />, path: '/surveyor/dashboard', tourId: null },
           { text: 'Upload Survey', icon: <UploadFileIcon />, path: '/surveyor/upload', tourId: 'sidebar-upload' },
+          { text: 'Interactive Map', icon: <MapIcon />, path: '/map-demo', tourId: 'sidebar-map' },
         ];
       case USER_ROLES.ADMIN:
         return [
           { text: 'Dashboard', icon: <DashboardIcon />, path: '/admin/dashboard', tourId: null },
           { text: 'Manage Users', icon: <PeopleIcon />, path: '/admin/users', tourId: 'sidebar-users' },
           { text: 'Reports', icon: <AssessmentIcon />, path: '/admin/reports', tourId: 'sidebar-reports' },
+          { text: 'Interactive Map', icon: <MapIcon />, path: '/map-demo', tourId: 'sidebar-map' },
         ];
       default:
         return [];

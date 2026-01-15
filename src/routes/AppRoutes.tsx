@@ -12,6 +12,8 @@ import { USER_ROLES } from '../utils/constants';
 // Auth pages
 import Login from '../pages/auth/Login';
 import Register from '../pages/auth/Register';
+import ForgotPassword from '../pages/auth/ForgotPassword';
+import ResetPassword from '../pages/auth/ResetPassword';
 
 // Citizen pages
 import CitizenDashboard from '../pages/citizen/CitizenDashboard';
@@ -36,6 +38,7 @@ import Reports from '../pages/admin/Reports';
 
 // Other pages
 import NotFound from '../pages/NotFound';
+import MapDemo from '../pages/MapDemo';
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -88,6 +91,8 @@ export default function AppRoutes() {
       {/* Public routes */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       {/* Citizen routes */}
       <Route
@@ -222,6 +227,18 @@ export default function AppRoutes() {
           <ProtectedRoute allowedRoles={[USER_ROLES.ADMIN]}>
             <DashboardLayout>
               <Reports />
+            </DashboardLayout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Map Demo Route (accessible to all authenticated users) */}
+      <Route
+        path="/map-demo"
+        element={
+          <ProtectedRoute allowedRoles={[USER_ROLES.CITIZEN, USER_ROLES.OFFICER, USER_ROLES.SURVEYOR, USER_ROLES.ADMIN]}>
+            <DashboardLayout>
+              <MapDemo />
             </DashboardLayout>
           </ProtectedRoute>
         }
