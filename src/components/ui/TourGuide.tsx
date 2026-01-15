@@ -25,7 +25,7 @@ export default function TourGuide({ steps, onComplete, onSkip }: TourGuideProps)
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    let retryTimer: NodeJS.Timeout;
+    let retryTimer: ReturnType<typeof setTimeout>;
     
     const updateTargetPosition = () => {
       const target = document.querySelector(steps[currentStep].target);

@@ -11,6 +11,7 @@ export default function ReviewApplications() {
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
   const [comments, setComments] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [actionType, setActionType] = useState<'approved' | 'rejected'>('approved');
   const queryClient = useQueryClient();
 
   const { data: applications, isLoading } = useQuery({
@@ -29,16 +30,17 @@ export default function ReviewApplications() {
     },
   });
 
-  const handleAction = (app: Application) => {
+  const handleAction = (app: Application, action: 'approved' | 'rejected') => {
     setSelectedApp(app);
+    setActionType(action);
     setIsDialogOpen(true);
   };
 
-  const handleConfirm = (status: string) => {
+  const handleConfirm = () => {
     if (selectedApp) {
       updateStatusMutation.mutate({
         id: selectedApp.id,
-        status,
+        status: actionType,
         comments,
       });
     }
@@ -108,7 +110,7 @@ export default function ReviewApplications() {
             size="small"
             variant="contained"
             color="success"
-            onClick={() => handleAction(params.row as Application)}
+            onClick={() => handleAction(params.row as Application, 'approved')}
             disabled={params.row.status === 'approved' || params.row.status === 'rejected'}
           >
             Approve
@@ -117,7 +119,7 @@ export default function ReviewApplications() {
             size="small"
             variant="contained"
             color="error"
-            onClick={() => handleAction(params.row as Application)}
+            onClick={() => handleAction(params.row as Application, 'rejected')}
             disabled={params.row.status === 'approved' || params.row.status === 'rejected'}
           >
             Reject
@@ -172,7 +174,9 @@ export default function ReviewApplications() {
       </Paper>
 
       <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Confirm Action</DialogTitle>
+        <DialogTitle>
+          {actionType === 'approved' ? 'Approve Application' : 'Reject Application'}
+        </DialogTitle>
         <DialogContent>
           <Stack spacing={2}>
             {selectedApp && (
@@ -203,10 +207,11 @@ export default function ReviewApplications() {
           <MuiButton onClick={() => setIsDialogOpen(false)}>Cancel</MuiButton>
           <MuiButton
             variant="contained"
-            onClick={() => handleConfirm('approved')}
+            color={actionType === 'approved' ? 'success' : 'error'}
+            onClick={handleConfirm}
             disabled={updateStatusMutation.isPending}
           >
-            Confirm
+            {actionType === 'approved' ? 'Approve' : 'Reject'}
           </MuiButton>
         </DialogActions>
       </Dialog>

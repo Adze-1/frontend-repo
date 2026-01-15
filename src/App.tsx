@@ -9,6 +9,9 @@ import { store } from './store';
 import theme from './theme';
 import AppRoutes from './routes/AppRoutes';
 import { ToastProvider } from './components/ui/Toast';
+import NotificationManager from './components/common/NotificationManager';
+import { useSelector } from 'react-redux';
+import type { RootState } from './store';
 
 const createEmotionCache = () => {
   return createCache({
@@ -27,6 +30,19 @@ const queryClient = new QueryClient({
   },
 });
 
+function AppContent() {
+  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+
+  return (
+    <ToastProvider>
+      <BrowserRouter>
+        {isAuthenticated && <NotificationManager />}
+        <AppRoutes />
+      </BrowserRouter>
+    </ToastProvider>
+  );
+}
+
 function App() {
   return (
     <CacheProvider value={emotionCache}>
@@ -34,11 +50,7 @@ function App() {
         <CssBaseline />
         <QueryClientProvider client={queryClient}>
           <Provider store={store}>
-            <ToastProvider>
-              <BrowserRouter>
-                <AppRoutes />
-              </BrowserRouter>
-            </ToastProvider>
+            <AppContent />
           </Provider>
         </QueryClientProvider>
       </ThemeProvider>

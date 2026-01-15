@@ -1,5 +1,6 @@
 import Application from '../models/Application.js';
 import Notification from '../models/Notification.js';
+import User from '../models/User.js';
 
 // @desc    Get all applications
 // @route   GET /api/applications
@@ -121,6 +122,15 @@ export const createApplication = async (req, res, next) => {
       message: `Your application ${application.applicationNumber} has been submitted successfully`,
       type: 'success',
     });
+
+    // Create notifications for all officers and admins
+    const officers = await User.find({ role: { $in: ['officer', 'admin'] }, isActive: true });
+    const officerNotifications = officers.map(officer => ({
+      user: officer._id,
+      message: `New application ${application.applicationNumber} submitted by ${req.user.name}`,
+      type: 'info',
+    }));
+    await Notification.insertMany(officerNotifications);
 
     res.status(201).json(application);
   } catch (error) {

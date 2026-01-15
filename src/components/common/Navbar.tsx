@@ -2,7 +2,6 @@ import { AppBar, Toolbar, Typography, IconButton, Badge, Menu, MenuItem, Stack, 
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import DescriptionIcon from '@mui/icons-material/Description';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
@@ -14,7 +13,10 @@ import RateReviewIcon from '@mui/icons-material/RateReview';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { logout } from '../../store/auth.store';
+import { markAsRead, markAllAsRead } from '../../store/user.store';
+import { notificationsApi } from '../../api/notifications.api';
 import type { RootState } from '../../store';
 import { USER_ROLES } from '../../utils/constants';
 
@@ -43,9 +45,37 @@ export default function Navbar() {
     setNotifAnchorEl(null);
   };
 
+  const queryClient = useQueryClient();
+
+  const markAsReadMutation = useMutation({
+    mutationFn: notificationsApi.markAsRead,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
+  const markAllAsReadMutation = useMutation({
+    mutationFn: notificationsApi.markAllAsRead,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
   const handleLogout = () => {
     dispatch(logout());
     navigate('/login');
+  };
+
+  const handleNotificationClick = (notifId: string, isRead: boolean) => {
+    if (!isRead) {
+      markAsReadMutation.mutate(notifId);
+      dispatch(markAsRead(notifId));
+    }
+  };
+
+  const handleMarkAllAsRead = () => {
+    markAllAsReadMutation.mutate();
+    dispatch(markAllAsRead());
   };
 
   const getMenuItems = () => {
@@ -324,10 +354,19 @@ export default function Navbar() {
             } 
           }}
         >
-          <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+          <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography variant="subtitle1" fontWeight={600}>
               Notifications
             </Typography>
+            {notifications.length > 0 && unreadCount > 0 && (
+              <Typography
+                variant="caption"
+                sx={{ color: 'primary.main', cursor: 'pointer', fontWeight: 600 }}
+                onClick={handleMarkAllAsRead}
+              >
+                Mark all as read
+              </Typography>
+            )}
           </Box>
           {notifications.length === 0 ? (
             <MenuItem disabled sx={{ py: 4, justifyContent: 'center' }}>
@@ -342,23 +381,44 @@ export default function Navbar() {
             notifications.slice(0, 5).map((notif) => (
               <MenuItem 
                 key={notif.id} 
-                onClick={handleMenuClose}
+                onClick={() => {
+                  handleNotificationClick(notif.id, notif.read);
+                  handleMenuClose();
+                }}
                 sx={{
                   py: 1.5,
                   borderBottom: '1px solid',
                   borderColor: 'divider',
+                  bgcolor: notif.read ? 'transparent' : 'action.hover',
                   '&:last-child': {
                     borderBottom: 'none',
                   },
+                  '&:hover': {
+                    bgcolor: notif.read ? 'action.hover' : 'action.selected',
+                  },
                 }}
               >
-                <Stack spacing={0.5} sx={{ width: '100%' }}>
-                  <Typography variant="body2" fontWeight={500}>
-                    {notif.message}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {new Date(notif.timestamp).toLocaleString()}
-                  </Typography>
+                <Stack direction="row" spacing={1} sx={{ width: '100%', alignItems: 'flex-start' }}>
+                  {!notif.read && (
+                    <Box
+                      sx={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        bgcolor: 'primary.main',
+                        mt: 0.5,
+                        flexShrink: 0,
+                      }}
+                    />
+                  )}
+                  <Stack spacing={0.5} sx={{ flex: 1 }}>
+                    <Typography variant="body2" fontWeight={notif.read ? 400 : 600}>
+                      {notif.message}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {new Date(notif.timestamp).toLocaleString()}
+                    </Typography>
+                  </Stack>
                 </Stack>
               </MenuItem>
             ))

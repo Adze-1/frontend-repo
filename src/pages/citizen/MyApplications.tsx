@@ -22,6 +22,24 @@ export default function MyApplications() {
     setSelectedApp(app);
   };
 
+  const handleDownload = (app: any) => {
+    if (!app.documents || app.documents.length === 0) {
+      alert('No documents available for download');
+      return;
+    }
+
+    // Download all documents
+    app.documents.forEach((doc: string, index: number) => {
+      const link = document.createElement('a');
+      link.href = `${import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:3000'}/uploads/${doc}`;
+      link.download = `${app.applicationNumber}_document_${index + 1}`;
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+  };
+
   const columns: GridColDef[] = [
     {
       field: 'applicationNumber',
@@ -88,8 +106,12 @@ export default function MyApplications() {
               <VisibilityIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Download">
-            <IconButton size="small" sx={{ color: 'success.main' }}>
+          <Tooltip title="Download Documents">
+            <IconButton 
+              size="small" 
+              onClick={() => handleDownload(params.row)}
+              sx={{ color: 'success.main' }}
+            >
               <DownloadIcon fontSize="small" />
             </IconButton>
           </Tooltip>

@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { applicationsApi } from '../../api/applications.api';
 import { complaintsApi } from '../../api/complaints.api';
 import { parcelsApi } from '../../api/parcels.api';
+import { usersApi } from '../../api/users.api';
 import Loader from '../../components/ui/Loader';
 
 export default function AdminDashboard() {
@@ -25,14 +26,19 @@ export default function AdminDashboard() {
     queryFn: parcelsApi.getAll,
   });
 
-  if (applicationsLoading || complaintsLoading || parcelsLoading) {
+  const { data: userStats, isLoading: userStatsLoading } = useQuery({
+    queryKey: ['user-stats'],
+    queryFn: usersApi.getStats,
+  });
+
+  if (applicationsLoading || complaintsLoading || parcelsLoading || userStatsLoading) {
     return <Loader />;
   }
 
   const stats = [
     {
       title: 'Total Users',
-      value: 'N/A',
+      value: userStats?.totalUsers || 0,
       icon: <PeopleIcon sx={{ fontSize: 40 }} />,
       color: 'primary.main',
     },

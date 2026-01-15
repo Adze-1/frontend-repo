@@ -8,7 +8,16 @@ export const getAllNotifications = async (req, res, next) => {
     const notifications = await Notification.find({ user: req.user._id })
       .sort('-timestamp');
 
-    res.status(200).json(notifications);
+    // Transform data to match frontend interface
+    const transformedNotifications = notifications.map(notif => ({
+      id: notif._id.toString(),
+      message: notif.message,
+      type: notif.type,
+      timestamp: notif.timestamp,
+      read: notif.read,
+    }));
+
+    res.status(200).json(transformedNotifications);
   } catch (error) {
     next(error);
   }

@@ -1,5 +1,6 @@
 import Complaint from '../models/Complaint.js';
 import Notification from '../models/Notification.js';
+import User from '../models/User.js';
 
 // @desc    Get all complaints
 // @route   GET /api/complaints
@@ -113,6 +114,15 @@ export const createComplaint = async (req, res, next) => {
       message: `Your complaint ${complaint.complaintNumber} has been submitted successfully`,
       type: 'success',
     });
+
+    // Create notifications for all officers and admins
+    const officers = await User.find({ role: { $in: ['officer', 'admin'] }, isActive: true });
+    const officerNotifications = officers.map(officer => ({
+      user: officer._id,
+      message: `New complaint ${complaint.complaintNumber} submitted by ${req.user.name}`,
+      type: 'info',
+    }));
+    await Notification.insertMany(officerNotifications);
 
     res.status(201).json(complaint);
   } catch (error) {

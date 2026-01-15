@@ -16,6 +16,7 @@ import applicationRoutes from './routes/applicationRoutes.js';
 import parcelRoutes from './routes/parcelRoutes.js';
 import complaintRoutes from './routes/complaintRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 
 // Load env vars
 dotenv.config();
@@ -67,6 +68,7 @@ app.use('/api/applications', applicationRoutes);
 app.use('/api/parcels', parcelRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/users', userRoutes);
 
 // 404 handler
 app.use((req, res) => {

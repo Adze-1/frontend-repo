@@ -1,14 +1,19 @@
-import { Box, Typography, Paper, Chip } from '@mui/material';
+import { Box, Typography, Paper, Chip, Stack } from '@mui/material';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
-
-// Mock data for demonstration
-const mockUsers = [
-  { id: '1', name: 'John Doe', email: 'john@example.com', role: 'citizen', createdAt: '2024-01-15' },
-  { id: '2', name: 'Jane Smith', email: 'jane@example.com', role: 'officer', createdAt: '2024-01-20' },
-  { id: '3', name: 'Mike Johnson', email: 'mike@example.com', role: 'surveyor', createdAt: '2024-02-01' },
-];
+import { useQuery } from '@tanstack/react-query';
+import { usersApi } from '../../api/users.api';
+import Loader from '../../components/ui/Loader';
+import PeopleIcon from '@mui/icons-material/People';
 
 export default function ManageUsers() {
+  const { data: users, isLoading } = useQuery({
+    queryKey: ['all-users'],
+    queryFn: usersApi.getAll,
+  });
+
+  if (isLoading) {
+    return <Loader />;
+  }
   const columns: GridColDef[] = [
     {
       field: 'name',
@@ -53,8 +58,9 @@ export default function ManageUsers() {
       </Typography>
 
       <Paper sx={{ p: 3 }}>
+        {users && users.length > 0 ? (
         <DataGrid
-          rows={mockUsers}
+          rows={users}
           columns={columns}
           initialState={{
             pagination: {
@@ -65,6 +71,17 @@ export default function ManageUsers() {
           disableRowSelectionOnClick
           autoHeight
         />
+        ) : (
+          <Stack alignItems="center" justifyContent="center" sx={{ py: 8 }}>
+            <PeopleIcon sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
+            <Typography variant="h6" color="text.primary" fontWeight={600} gutterBottom>
+              No users found
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Users will appear here once registered
+            </Typography>
+          </Stack>
+        )}
       </Paper>
     </Box>
   );
